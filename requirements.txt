@@ -2,26 +2,25 @@
 pandas==2.2.3
 numpy==2.5.4
 scipy==1.18.1
+statsmodels==0.15.0
 
-# Machine Learning & Gradient Boosting
+# Machine Learning, Gradient Boosting & Explainability
 scikit-learn==1.9.1
 xgboost==3.4.1
 lightgbm==4.7.0
+shap==0.54.1
 
 # Probabilistic Customer Lifetime Value (CLV)
 lifetimes==0.11.3
 
-# Visualization
+# Visualization & Interactive Dashboard
 matplotlib==3.11.2
 seaborn==0.13.2
+plotly==7.1.0
+streamlit==1.66.1
+Pillow==13.0.0
 
-# Notebook Environment
+# Notebook Environment & Testing
 jupyter>=1.0.0
 ipykernel>=6.0.0
-
-# Optional / Planned Extensions (uncomment if needed)
-# shap==0.54.1
-# plotly==7.1.0
-# streamlit==1.66.1
-# imbalanced-learn
-# nltk
+pytest>=8.0.0
