@@ -1,0 +1,35 @@
+# Jupyter Notebook artifacts
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables & secrets
+.env
+.env.*
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary exports & logs
+*.log
+*.tmp
+
+# Optional: Uncomment the line below if you prefer not to track raw CSVs on GitHub
+# (Note: olist_geolocation_dataset.csv is 58.44 MB and exceeds GitHub's 50 MB warning limit;
+#  use Git LFS or download from Kaggle per data/README.md.)
+# data/raw/*.csv

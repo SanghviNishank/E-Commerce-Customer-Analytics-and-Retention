@@ -1,0 +1,27 @@
+# Core Data Manipulation & Scientific Computing
+pandas==2.2.3
+numpy==2.5.4
+scipy==1.18.1
+
+# Machine Learning & Gradient Boosting
+scikit-learn==1.9.1
+xgboost==3.4.1
+lightgbm==4.7.0
+
+# Probabilistic Customer Lifetime Value (CLV)
+lifetimes==0.11.3
+
+# Visualization
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Notebook Environment
+jupyter>=1.0.0
+ipykernel>=6.0.0
+
+# Optional / Planned Extensions (uncomment if needed)
+# shap==0.54.1
+# plotly==7.1.0
+# streamlit==1.66.1
+# imbalanced-learn
+# nltk
