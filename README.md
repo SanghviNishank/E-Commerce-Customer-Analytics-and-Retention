@@ -1,11 +1,12 @@
 # E-Commerce Customer Retention, Churn & Lifetime Value Analysis
 
-An end-to-end data analysis project built in [`notebooks/Analysis.ipynb`](notebooks/Analysis.ipynb) examining **99,441 e-commerce orders** (**96,478 delivered**, **93,358 unique delivered-order customers**, **1,550,922 records across 9 relational tables**) from September 2016 to October 2018.
+An end-to-end analytics, machine learning, NLP, and survival-modeling project examining **99,441 e-commerce orders** (**96,478 delivered**, **93,358 unique delivered-order customers**, **1,550,922 records across 9 relational tables**) from September 2016 to October 2018—delivered through a modular Python pipeline ([`src/data_pipeline.py`](src/data_pipeline.py)), a 13-phase executed notebook ([`notebooks/Analysis.ipynb`](notebooks/Analysis.ipynb)), an interactive Streamlit + Plotly dashboard ([`app.py`](app.py)), and automated `pytest` verification ([`tests/test_pipeline.py`](tests/test_pipeline.py)).
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQL-SQLite3-003B57?logo=sqlite&logoColor=white)
-![Scikit-Learn](https://img.shields.io/badge/ML-Scikit--Learn%20%7C%20XGBoost%20%7C%20LightGBM-F7931E?logo=scikitlearn&logoColor=white)
-![Lifetimes](https://img.shields.io/badge/CLV-BG%2FNBD%20%2B%20Gamma--Gamma-2C3E50)
+![Scikit-Learn](https://img.shields.io/badge/ML-XGBoost%20%7C%20LightGBM%20%7C%20SHAP-F7931E?logo=scikitlearn&logoColor=white)
+![Streamlit](https://img.shields.io/badge/App-Streamlit%20%2B%20Plotly-FF4B4B?logo=streamlit&logoColor=white)
+![Statsmodels](https://img.shields.io/badge/Survival-KM%20%2B%20Cox%20PH-2C3E50)
 
 ![Project Visual Showcase](reports/figures/project_showcase.gif)
 
@@ -13,21 +14,22 @@ An end-to-end data analysis project built in [`notebooks/Analysis.ipynb`](notebo
 
 ## Project Overview
 
-> **Core Question:** *Which customers are likely to stop purchasing, how much historical revenue is associated with inactive customers, and what retention strategies should the marketing team prioritize?*
-
-This project transforms raw multi-table transactional data into customer-level intelligence using SQL engineering, exploratory analysis, predictive modeling, RFM segmentation, and probabilistic Customer Lifetime Value (CLV) estimation.
+> **Core Question:** *Which customers are likely to stop purchasing, what operational factors drive dissatisfaction and late deliveries, how much historical revenue is exposed, and which retention strategies should the team prioritize?*
 
 ### Key Metrics at a Glance
 
 | Metric | Value | Description |
 | :--- | ---: | :--- |
-| **Total Records Loaded** | `1,550,922` | Across 9 relational CSV tables |
-| **Unique Customers (Delivered)** | `93,358` | Out of `96,096` unique customers across all order statuses |
-| **Delivered Orders GMV** | `BRL 15.42M` | `BRL 13.22M` item price + `BRL 2.20M` freight |
-| **Repeat Purchase Rate** | `3.0%` | `2,801` delivered-order customers placed 2+ orders (`97.0%` bought once) |
-| **90-Day Inactivity Rate** | `89.8%` | `83,789` customers with no order in the final 90 days |
-| **Historical Revenue Inactive** | `BRL 13.84M` | `89.8%` of total delivered-order revenue |
-| **High-Value At-Risk Pool** | `BRL 5.29M` | `21,800` customers in `At Risk` and `Lost — High Value` RFM segments |
+| **Total Records** | `1,550,922` | Across 9 relational CSV tables (`120.34 MB`) |
+| **Unique Customers (Delivered)** | `93,358` | Out of `96,096` unique customers across all statuses |
+| **Delivered GMV** | `BRL 15.42M` | `BRL 13.22M` item price + `BRL 2.20M` freight |
+| **Repeat Purchase Rate** | `3.0%` | `2,801` delivered-order customers placed 2+ orders |
+| **Peak GMV Month** | `2017-11` | `BRL 1.15M` across `7,289` delivered orders |
+| **Median Shipping Distance** | `431.9 km` | Haversine seller-to-buyer distance (`36.3%` same-state) |
+| **Bad Review XGBoost** | `0.685 AUC` | `PR-AUC = 0.312` (`3.2×` over `0.097` baseline) |
+| **Late Delivery XGBoost** | `0.703 AUC` | Purely pre-delivery features (`PR-AUC = 0.100`, `1.9×` baseline) |
+| **Top 1–2 Star Complaint** | `50.4%` | `5,493` comments cite late/missing delivery (`93.3%` NLP acc.) |
+| **High-Value At-Risk Pool** | `BRL 5.29M` | `21,800` customers in `At Risk` + `Lost — High Value` RFM tiers |
 
 *All monetary values are in **Brazilian Real (BRL / `R$`)**.*
 
@@ -38,169 +40,118 @@ This project transforms raw multi-table transactional data into customer-level i
 ```text
 ECommerce Analysis/
 ├── .gitignore
+├── LICENSE
+├── pytest.ini
 ├── README.md
 ├── requirements.txt
+├── app.py                              # Interactive Streamlit + Plotly dashboard
 │
 ├── data/
 │   ├── README.md
-│   └── raw/
-│       ├── olist_customers_dataset.csv
-│       ├── olist_geolocation_dataset.csv
-│       ├── olist_order_items_dataset.csv
-│       ├── olist_order_payments_dataset.csv
-│       ├── olist_order_reviews_dataset.csv
-│       ├── olist_orders_dataset.csv
-│       ├── olist_products_dataset.csv
-│       ├── olist_sellers_dataset.csv
-│       └── product_category_name_translation.csv
+│   └── raw/                            # 9 Olist CSV datasets (120.34 MB)
 │
 ├── notebooks/
-│   └── Analysis.ipynb                # Main 47-cell analysis notebook
+│   └── Analysis.ipynb                  # 59-cell, 13-phase executed study (ec: 1–27)
+│
+├── src/
+│   ├── __init__.py
+│   └── data_pipeline.py                # Shared SQL, temporal ABT, RFM, geo, NLP & survival module
+│
+├── tests/
+│   └── test_pipeline.py                # 9 automated pytest checks
 │
 └── reports/
     └── figures/
-        ├── project_showcase.gif      # Animated showcase of all 7 charts
+        ├── project_showcase.gif        # 13-slide animated showcase (2.18 MB)
         ├── executive_dashboard.png
         ├── churn_overview.png
         ├── churn_drivers.png
         ├── revenue_at_risk.png
         ├── correlation_analysis.png
         ├── rfm_segmentation.png
-        └── clv_analysis.png
+        ├── clv_analysis.png
+        ├── category_seller_analysis.png
+        ├── cohort_revenue_trends.png
+        ├── geospatial_distance.png
+        ├── bad_review_shap.png
+        ├── review_nlp_insights.png
+        └── survival_analysis.png
 ```
 
 ---
 
-## Dataset Overview
-
-The notebook loads 9 interconnected relational tables into an in-memory SQLite database (`120.34 MB` total):
-
-| Table | Rows | Cols | Description |
-| :--- | ---: | ---: | :--- |
-| `orders` | `99,441` | `8` | Order status, purchase timestamp, approval, and delivery dates |
-| `customers` | `99,441` | `5` | Order-level `customer_id`, person-level `customer_unique_id`, city, state |
-| `order_items` | `112,650` | `7` | Line-item price, freight value, product ID, seller ID |
-| `order_payments` | `103,886` | `5` | Payment type, installments, and transaction value |
-| `order_reviews` | `99,224` | `7` | Review scores (`1–5`), comment titles, and text messages |
-| `products` | `32,951` | `9` | Product category, weight, and dimensions |
-| `sellers` | `3,095` | `4` | Seller zip code prefix, city, and state |
-| `geolocation` | `1,000,163` | `5` | Postal-code latitude and longitude coordinates |
-| `category_translation` | `71` | `2` | Portuguese-to-English category name mapping |
-
-**Key schema detail:** `customer_id` is unique per order, whereas **`customer_unique_id`** identifies the actual person. Resolving this distinction avoids inflating customer counts by `3,345` order-level rows.
-
-```mermaid
-erDiagram
-    CUSTOMERS ||--o{ ORDERS : customer_id
-    ORDERS ||--|{ ORDER_ITEMS : order_id
-    ORDERS ||--|{ ORDER_PAYMENTS : order_id
-    ORDERS ||--o{ ORDER_REVIEWS : order_id
-    PRODUCTS ||--o{ ORDER_ITEMS : product_id
-    SELLERS ||--o{ ORDER_ITEMS : seller_id
-    CATEGORY_TRANSLATION ||--o{ PRODUCTS : product_category_name
-    GEOLOCATION }o--o{ CUSTOMERS : zip_code_prefix
-    GEOLOCATION }o--o{ SELLERS : zip_code_prefix
-```
-
----
-
-## Analysis Workflow
+## Analysis Workflow (13 Phases)
 
 ```mermaid
 flowchart LR
-    P1["1. Data Loading<br/>9 CSVs | 1.55M rows"] --> P2["2. SQL Engineering<br/>SQLite | 4 CTEs | 5-Table Join"]
-    P2 --> P3["3. Data Cleaning<br/>0 nulls | 28 ABT features"]
-    P3 --> P4["4. EDA & Plots<br/>Drivers, States & Correlations"]
-    P4 --> P5["5. ML Modeling<br/>Leakage Fix + Temporal Split"]
-    P3 --> P6["6. RFM & CLV<br/>8 Segments + BG/NBD & GG"]
-    P6 --> P7["7. Executive Summary<br/>Dashboard & 5 Strategies"]
+    P1["1–3. Load, SQLite CTEs & Clean<br/>93,358 x 28 ABT (0 nulls)"] --> P2["4. EDA & Correlations<br/>Churn, Drivers & States"]
+    P2 --> P3["5. Churn ML + Leakage Fix<br/>Dual PR-AUC Temporal Split"]
+    P1 --> P4["6–7. RFM, CLV & Dashboard<br/>8 Tiers + Strict/Heuristic CLV"]
+    P1 --> P5["8–10. Categories, Cohorts & Geo<br/>Haversine Distance Map"]
+    P5 --> P6["11–13. Bad Review ML + SHAP,<br/>Portuguese NLP & Survival (KM/Cox)"]
 ```
 
-1. **Data Acquisition & Schema Audit:** Loads all 9 CSV tables, verifies shapes, missingness, date ranges (`2016-09-04` to `2018-10-17`; delivered orders `2016-09-15` to `2018-08-29`), and foreign-key relationships.
-2. **SQL Engineering:** Loads all tables into SQLite and builds a customer-level **Analytical Base Table (ABT)** of `93,358 × 24` using multi-table JOINs, CTEs, `CASE WHEN`, and `JULIANDAY()` date arithmetic, labeling customers inactive if `recency_days > 90`.
-3. **Data Cleaning & Feature Engineering:** Imputes missing review scores (`603`) with `0` plus a `has_review` flag, missing delivery times (`8`) with medians (`10.2d` delivery, `-11.8d` delay), and missing payment info (`1`) with mode/median. Adds `has_review`, `is_repeat_customer`, `had_late_delivery`, and `left_bad_review` to reach **`93,358 × 28`** with **`0` missing values**.
-4. **Exploratory Data Analysis:** Compares active vs. churned customers across revenue, delivery time, late deliveries, review scores, payment methods, installments, geography, and pairwise feature correlations.
-5. **Machine Learning & Leakage Detection:** Evaluates Logistic Regression, Random Forest, XGBoost, and LightGBM on `16` non-redundant features. Detects `recency_days` target leakage (`ROC-AUC ≈ 1.00`) and rebuilds the dataset with a strict temporal split (`cutoff = 2018-07-01`) with class-imbalance handling.
-6. **RFM Segmentation & CLV:** Groups all `93,358` customers into 8 RFM value tiers and evaluates a 12-month BG/NBD + Gamma-Gamma probabilistic CLV model.
-7. **Executive Dashboard & Strategy:** Summarizes headline KPIs, segment revenue exposure, and five prioritized marketing/retention initiatives.
+1. **Data Acquisition & Schema Audit:** Loads all 9 tables (`1,550,922` rows) and resolves `customer_id` (order-level) vs. `customer_unique_id` (person-level).
+2. **SQL Engineering:** In-memory SQLite database with 4 CTEs and multi-table joins producing a `93,358 × 24` ABT.
+3. **Data Cleaning:** Imputes missing reviews (`603` → `0` + `has_review`), delivery times (`8` → median), and payment record (`1` → mode/median), reaching **`0` nulls across `28` columns**.
+4. **Exploratory Data Analysis:** Compares active vs. churned groups across revenue, unscaled review/delivery metrics, payment types, installments, states, and multicollinearity (`13` pairs with `|r| > 0.70`).
+5. **Churn ML & Leakage Forensics:** Contrasts a leaky split (`ROC-AUC = 1.00` with `recency_days`) against a pre-aggregated, fan-out-free temporal split (`cutoff = 2018-07-01`, exact pre-cutoff item price match `R$11,514,968.01`), reporting **dual PR-AUC** (`maj=1` and `min=0`).
+6. **RFM & Probabilistic CLV:** Builds 8 RFM segments and fits BG/NBD + Gamma-Gamma, separating **strict repeat-buyer CLV** (`n = 2,015`) from a **heuristic 12-month expected value** using historical AOV for single-order buyers.
+7. **Executive Dashboard & Strategy:** Headline KPI cards, segment revenue breakdown, and 5 prioritized retention initiatives.
+8. **Product Category & Seller Performance:** Ranks categories by GMV, repeat-purchase share, and freight-to-price ratio; flags slow-shipping, high-complaint sellers (`30+` orders).
+9. **Monthly Growth & Cohort Retention:** Tracks monthly GMV (`2017-11` Black Friday peak: `BRL 1.15M`) and renders an `M1–M12` acquisition cohort heatmap.
+10. **Geospatial Shipping Distance:** Computes vectorized **Haversine distance (km)** between postal-code centroids, mapping delivery days and revenue across all 27 Brazilian states.
+11. **Actionable ML Pivot + SHAP:** Predicts **Late Delivery** (`pre-delivery` features, `ROC-AUC = 0.7025`) and **1–2 Star Bad Reviews** (XGBoost `0.6853`, LightGBM `0.6829`) on a chronological split, explained with **SHAP**.
+12. **Portuguese Review Text NLP:** Classifies complaint themes across `1–2 Star` comments and trains a TF-IDF (1–2 n-gram) Logistic Regression (`93.3%` accuracy) to extract top positive/negative terms.
+13. **Survival Analysis:** Fits **Kaplan–Meier** cumulative repeat curves (`SurvfuncRight`) and **Cox Proportional Hazards** regression (`PHReg`) adjusting for delivery time, review score, order value, and purchase month.
 
 ---
 
-## Key Findings
+## Key Results Summary
 
-### 1. Churn Scale & Behavioral Comparison
+### Churn Classification (Leak-Free Temporal Split, `81,265` Customers, `289.2:1` Imbalance)
 
-| Metric | Active (`n = 9,569`) | Churned (`n = 83,789`) | Difference |
+| Model | ROC-AUC | PR-AUC (`churned=1`, base `0.9966`) | PR-AUC (`active=0`, base `0.0034`) |
 | :--- | ---: | ---: | ---: |
-| Total Historical Revenue (BRL) | `1,576,619` | `13,843,155` | `+12,266,536` |
-| Avg Revenue per Customer (BRL) | `164.76` | `165.21` | `+0.45` |
-| Avg Review Score (`0` = missing) | `4.30` | `4.11` | `-0.19` |
-| Avg Delivery Days | `8.0` | `13.1` | `+5.1` |
-| Late Delivery Rate | `8.8%` | `8.3%` | `-0.5 pp` |
-| Bad Review Rate (`1–2★`) | `9.8%` | `13.4%` | `+3.6 pp` |
-| Repeat Customer Rate | `3.3%` | `3.0%` | `-0.3 pp` |
+| Logistic Regression | `0.6178` | `0.9977` | `0.0179` |
+| XGBoost | `0.5980` | `0.9974` | `0.0108` |
+| LightGBM | `0.5323` | `0.9969` | `0.0076` |
+| Random Forest | `0.5373` | `0.9972` | `0.0043` |
 
-- **One-time purchase dominance:** `90,557` (`97.0%`) placed 1 order, `2,573` (`2.8%`) placed 2 orders, and `228` (`0.2%`) placed 3+ orders.
-- **Review score gradient:** Churn decreases from **`92.6%`** (`1★`) to **`88.8%`** (`5★`).
-- **Payment behavior:** Credit card (`77.2%` of customers, mean `3.5` installments) shows `89.9%` churn; Boleto (`20.0%`) shows `90.5%`.
-- **Geographic concentration:** **SP** (`BRL 5.1M`), **RJ** (`BRL 1.9M`), and **MG** (`BRL 1.6M`) represent over **62%** of churned historical revenue. States with the highest inactivity rates (`n ≥ 100`) are **AL** (`94.1%`), **RO** (`93.5%`), and **CE** (`93.1%`).
-- **Pareto exposure:** The top 20% of customers (`≥ BRL 209`) account for **`BRL 7.41M`** (`16,780` churned buyers, avg `BRL 441.71`).
+### Actionable Order-Level ML (Chronological 80/20 Split)
 
-### 2. Machine Learning Results
+| Target | Model | Test Base Rate | ROC-AUC | PR-AUC |
+| :--- | :--- | ---: | ---: | ---: |
+| **Late Delivery** *(pre-delivery features)* | XGBoost | `0.052` | **`0.7025`** | `0.0995` |
+| **1–2 Star Bad Review** | XGBoost | `0.097` | **`0.6853`** | **`0.3121`** |
+| **1–2 Star Bad Review** | LightGBM | `0.097` | `0.6829` | `0.3109` |
 
-**Initial Split (Leaky Baseline — `recency_days` included):** All four classifiers achieved `ROC-AUC = 0.9999–1.0000` by recovering the `recency_days > 90` target rule.
+### RFM Segments (`n = 93,358`) & Heuristic 12-Month CLV
 
-**Temporal Split (`cutoff = 2018-07-01`, `81,265` customers, `280` returners, `289:1` imbalance):**
+- **Top RFM Segments:** `Loyal / High Value` (`22,072`, `BRL 5.20M`, `75.0%` churn), `At Risk — High Value` (`10,996`, `BRL 2.69M`, `100%`), `Lost — High Value` (`10,804`, `BRL 2.60M`, `100%`), `Champions` (`991`, `BRL 0.37M`, `74.0%`).
+- **Strict BG/NBD + GG (2,015 repeat buyers):** Mean `BRL 28.11`, median `BRL 7.63`, max `BRL 1,376.66`, total `BRL 56,645`.
+- **Heuristic 12m CLV (all 93,358 buyers using historical AOV):** Mean `BRL 3.49`, median `BRL 1.62`, total `BRL 325,641` across 4 distinct tiers (`Platinum`: `4,668` / `40.2%`, `Gold`: `14,004` / `26.0%`, `Silver`: `28,008` / `22.0%`, `Bronze`: `46,678` / `11.9%`).
 
-| Model | ROC-AUC | PR-AUC (`churned=1`) | Recall (opt) | Precision (opt) | F1 (opt) |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Logistic Regression | `0.6185` | `0.9976` | `1.0000` | `0.9966` | `0.9983` |
-| Random Forest | `0.5229` | `0.9970` | `1.0000` | `0.9966` | `0.9983` |
-| XGBoost | `0.5931` | `0.9975` | `1.0000` | `0.9966` | `0.9983` |
-| LightGBM | `0.4632` | `0.9963` | `1.0000` | `0.9966` | `0.9983` |
+### Supply, Geospatial, NLP & Survival Highlights
 
-With only `~224` returning customers in training, individual-level churn prediction yields weak ranking discrimination (`ROC-AUC = 0.46–0.62`), prompting a pivot toward customer value segmentation.
-
-### 3. RFM Customer Segmentation (`n = 93,358`)
-
-| Segment | Customers | Share | Revenue (BRL) | Rev Share | Avg Rev (BRL) | Churn % |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Loyal / High Value** | `22,072` | `23.6%` | `5,195,895` | `33.7%` | `235.41` | `75.0%` |
-| **At Risk — High Value** | `10,996` | `11.8%` | `2,687,448` | `17.4%` | `244.40` | `100.0%` |
-| **Lost — High Value** | `10,804` | `11.6%` | `2,599,118` | `16.9%` | `240.57` | `100.0%` |
-| Potential Loyalists | `11,150` | `11.9%` | `2,511,293` | `16.3%` | `225.23` | `100.0%` |
-| Lost — Low Value | `15,389` | `16.5%` | `845,721` | `5.5%` | `54.96` | `100.0%` |
-| Recent Customers | `14,425` | `15.5%` | `788,959` | `5.1%` | `54.69` | `73.0%` |
-| At Risk — Low Value | `7,531` | `8.1%` | `422,704` | `2.7%` | `56.13` | `100.0%` |
-| **Champions** | `991` | `1.1%` | `368,635` | `2.4%` | `371.98` | `74.0%` |
-
-### 4. Probabilistic CLV (BG/NBD + Gamma-Gamma)
-
-Only `2,015` customers (`2.2%`) show repeat purchases when aggregated daily (`freq='D'`). As a result, the 12-month BG/NBD + Gamma-Gamma forecast concentrates heavily near zero (**mean `BRL 0.61`**, **median `BRL 0.00`**, **max `BRL 1,376.66`**, **total `BRL 56,645`**), collapsing quantile tiers into a single group. Historical RFM revenue is therefore used as the primary segmentation framework.
-
-### 5. Strategic Retention Recommendations
-
-| # | Priority | Strategy | Target Segment | Scenario Est. (Notebook) |
-| :-: | :--- | :--- | :--- | :--- |
-| 1 | Critical | Second-purchase incentive (10–15% off in 30d) | `90,557` one-time buyers | `5%` convert → `~BRL 740K` rev / `~BRL 150K` cost |
-| 2 | Critical | Personalized win-back campaign | `10,996` `At Risk — High Value` | `10%` reactivate → `~BRL 268K` rev / `~BRL 55K` cost |
-| 3 | High | Logistics & carrier upgrades | `AL`, `RO`, `CE` | Target reducing avg delivery `13d → 8d` |
-| 4 | High | Post-delivery review recovery (48h outreach) | `12,125` `1–2★` reviewers | Recover `20%` → `~BRL 120K` cost |
-| 5 | Ongoing | VIP loyalty program | `991` Champions + `22,072` Loyal/HV | Protects `BRL 5.6M` base (`~BRL 200K`/yr) |
+- **Top Categories by GMV:** `health_beauty` (`BRL 1.41M`), `watches_gifts` (`BRL 1.26M`), `bed_bath_table` (`BRL 1.23M`); `bed_bath_table` shows `10%` repeat-buyer order share.
+- **Shipping Distance Correlations:** `r(distance, delivery_days) = +0.393` | `r(distance, freight_value) = +0.392`.
+- **1–2 Star Complaint Themes:** Late / Not Delivered (`50.4%`, `5,493`), Cancel / Refund / Support (`18.2%`, `1,986`), Wrong / Missing Item (`15.3%`, `1,661`), Damaged / Defective (`7.1%`, `772`), Quality / Disappointed (`6.7%`, `730`).
+- **Cox PH Hazard Ratios (time-to-second-order):** `Purchase Month` (`HR = 0.84`, `p < 0.01`), `Delivery Days` (`HR = 0.93`, `p = 0.01`), `First Review Score` (`HR = 1.02`, `p = 0.25`).
 
 ---
 
 ## Individual Charts Gallery
 
 <details>
-<summary><b>Click to expand all 7 static figures</b></summary>
+<summary><b>Click to expand all 13 static figures</b></summary>
 
 <br>
 
 **1. Executive Dashboard**
 ![Executive Dashboard](reports/figures/executive_dashboard.png)
 
-**2. Churn Overview**
+**2. Churn Overview (Unscaled)**
 ![Churn Overview](reports/figures/churn_overview.png)
 
 **3. Churn Drivers**
@@ -215,8 +166,26 @@ Only `2,015` customers (`2.2%`) show repeat purchases when aggregated daily (`fr
 **6. RFM Customer Segmentation**
 ![RFM Segmentation](reports/figures/rfm_segmentation.png)
 
-**7. Customer Lifetime Value (12-Month Forecast)**
+**7. CLV — Strict Repeat vs. Heuristic Forecast**
 ![CLV Analysis](reports/figures/clv_analysis.png)
+
+**8. Product Categories & Seller Performance**
+![Category and Seller Analysis](reports/figures/category_seller_analysis.png)
+
+**9. Monthly GMV Trend & Cohort Retention Heatmap**
+![Cohort and Revenue Trends](reports/figures/cohort_revenue_trends.png)
+
+**10. Geospatial Shipping Distance (Haversine km)**
+![Geospatial Distance](reports/figures/geospatial_distance.png)
+
+**11. Bad Review & Late Delivery ML + SHAP**
+![Bad Review SHAP](reports/figures/bad_review_shap.png)
+
+**12. Portuguese Review NLP**
+![Review NLP Insights](reports/figures/review_nlp_insights.png)
+
+**13. Survival Analysis (Kaplan–Meier & Cox PH)**
+![Survival Analysis](reports/figures/survival_analysis.png)
 
 </details>
 
@@ -224,17 +193,24 @@ Only `2,015` customers (`2.2%`) show repeat purchases when aggregated daily (`fr
 
 ## Tech Stack
 
-`Python 3.12` · `Pandas` · `NumPy` · `SciPy` · `SQLite3` · `Scikit-Learn` · `XGBoost` · `LightGBM` · `Lifetimes` · `Matplotlib` · `Seaborn` · `Jupyter`
+`Python 3.12` · `Pandas` · `NumPy` · `SciPy` · `Statsmodels` · `SQLite3` · `Scikit-Learn` · `XGBoost` · `LightGBM` · `SHAP` · `Lifetimes` · `Matplotlib` · `Seaborn` · `Plotly` · `Streamlit` · `Pillow` · `Pytest`
 
 ---
 
 ## How to Run
 
 ```bash
+# Setup
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1      # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+
+# 1. Run the automated pipeline tests
+pytest -v
+
+# 2. Launch the interactive dashboard
+streamlit run app.py
+
+# 3. Open the full 13-phase notebook
 jupyter notebook notebooks/Analysis.ipynb
 ```
-
-[`notebooks/Analysis.ipynb`](notebooks/Analysis.ipynb) resolves `data/raw/` and `reports/figures/` automatically via relative paths (`pathlib.Path`), whether launched from the repository root or from `notebooks/`.
