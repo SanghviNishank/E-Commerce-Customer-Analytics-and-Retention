@@ -1,6 +1,12 @@
-# E-Commerce Customer Retention, Churn & Lifetime Value Analysis
+# E-Commerce Customer Retention, Churn & Machine Learning Benchmark
 
-An end-to-end analytics, machine learning, NLP, and survival-modeling project examining **99,441 e-commerce orders** (**96,478 delivered**, **93,358 unique delivered-order customers**, **1,550,922 records across 9 relational tables**) from September 2016 to October 2018—delivered through a modular Python pipeline ([`src/data_pipeline.py`](src/data_pipeline.py)), a 13-phase executed notebook ([`notebooks/Analysis.ipynb`](notebooks/Analysis.ipynb)), an interactive Streamlit + Plotly dashboard ([`app.py`](app.py)), and automated `pytest` verification ([`tests/test_pipeline.py`](tests/test_pipeline.py)).
+An end-to-end analytics, machine learning, NLP, and survival-modeling project analyzing **99,441 e-commerce orders** (**96,478 delivered**, **93,358 unique delivered-order customers**, **1,550,922 records across 9 relational tables**) from September 2016 to October 2018.
+
+The repository combines four connected components:
+- **Exploratory & Business Analytics Notebook** — [`notebooks/Analysis.ipynb`](notebooks/Analysis.ipynb) (`13` executed phases)
+- **9-Model, 15-Metric ML Benchmark Notebook** — [`notebooks/ML_Modeling.ipynb`](notebooks/ML_Modeling.ipynb) (strict chronological 70/15/15 split)
+- **Interactive Dashboard** — [`app.py`](app.py) (`5`-tab Streamlit + Plotly app)
+- **Shared Pipeline & Automated Tests** — [`src/data_pipeline.py`](src/data_pipeline.py) & [`tests/test_pipeline.py`](tests/test_pipeline.py) (`9` pytest checks)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQL-SQLite3-003B57?logo=sqlite&logoColor=white)
@@ -14,22 +20,22 @@ An end-to-end analytics, machine learning, NLP, and survival-modeling project ex
 
 ## Project Overview
 
-> **Core Question:** *Which customers are likely to stop purchasing, what operational factors drive dissatisfaction and late deliveries, how much historical revenue is exposed, and which retention strategies should the team prioritize?*
+> **Core Questions:** *Which customers stop purchasing, how much historical revenue is exposed, what operational factors trigger 1–2 star reviews and late deliveries, and which ML classifier performs best across imbalanced evaluation metrics?*
 
-### Key Metrics at a Glance
+### Headline Metrics at a Glance
 
-| Metric | Value | Description |
+| Metric | Value | Source |
 | :--- | ---: | :--- |
-| **Total Records** | `1,550,922` | Across 9 relational CSV tables (`120.34 MB`) |
+| **Total Records Loaded** | `1,550,922` | 9 relational CSV tables (`120.34 MB`) |
 | **Unique Customers (Delivered)** | `93,358` | Out of `96,096` unique customers across all statuses |
 | **Delivered GMV** | `BRL 15.42M` | `BRL 13.22M` item price + `BRL 2.20M` freight |
 | **Repeat Purchase Rate** | `3.0%` | `2,801` delivered-order customers placed 2+ orders |
 | **Peak GMV Month** | `2017-11` | `BRL 1.15M` across `7,289` delivered orders |
 | **Median Shipping Distance** | `431.9 km` | Haversine seller-to-buyer distance (`36.3%` same-state) |
-| **Bad Review XGBoost** | `0.685 AUC` | `PR-AUC = 0.312` (`3.2×` over `0.097` baseline) |
-| **Late Delivery XGBoost** | `0.703 AUC` | Purely pre-delivery features (`PR-AUC = 0.100`, `1.9×` baseline) |
-| **Top 1–2 Star Complaint** | `50.4%` | `5,493` comments cite late/missing delivery (`93.3%` NLP acc.) |
-| **High-Value At-Risk Pool** | `BRL 5.29M` | `21,800` customers in `At Risk` + `Lost — High Value` RFM tiers |
+| **High-Value At-Risk Pool** | `BRL 5.29M` | `21,800` customers (`At Risk` + `Lost — High Value` RFM) |
+| **Late-Delivery Risk Lift** | `5.9×` | Bad-review rate jumps `9.19% → 53.99%` when late |
+| **Top 1–2 Star Complaint** | `50.4%` | `5,493` Portuguese comments cite late/missing delivery (`93.3%` NLP acc.) |
+| **Champion ML Classifier** | `Gradient Boosting` | Composite Avg Rank `2.43 / 9` (`Log Loss = 0.2784`, `Brier = 0.0757`) |
 
 *All monetary values are in **Brazilian Real (BRL / `R$`)**.*
 
@@ -44,14 +50,24 @@ ECommerce Analysis/
 ├── pytest.ini
 ├── README.md
 ├── requirements.txt
-├── app.py                              # Interactive Streamlit + Plotly dashboard
+├── app.py                              # 5-tab interactive Streamlit + Plotly dashboard
 │
 ├── data/
-│   ├── README.md
-│   └── raw/                            # 9 Olist CSV datasets (120.34 MB)
+│   ├── README.md                       # Table inventory & schema overview
+│   └── raw/                            # 9 Olist CSV tables (120.34 MB, 1,550,922 rows)
+│       ├── olist_customers_dataset.csv
+│       ├── olist_geolocation_dataset.csv
+│       ├── olist_order_items_dataset.csv
+│       ├── olist_order_payments_dataset.csv
+│       ├── olist_order_reviews_dataset.csv
+│       ├── olist_orders_dataset.csv
+│       ├── olist_products_dataset.csv
+│       ├── olist_sellers_dataset.csv
+│       └── product_category_name_translation.csv
 │
 ├── notebooks/
-│   └── Analysis.ipynb                  # 59-cell, 13-phase executed study (ec: 1–27)
+│   ├── Analysis.ipynb                  # 59-cell, 13-phase analytics & modeling study
+│   └── ML_Modeling.ipynb               # 9-model, 15-metric ML classification benchmark
 │
 ├── src/
 │   ├── __init__.py
@@ -61,7 +77,7 @@ ECommerce Analysis/
 │   └── test_pipeline.py                # 9 automated pytest checks
 │
 └── reports/
-    └── figures/
+    └── figures/                        # 61 exported PNG figures + 1 animated GIF (8.78 MB)
         ├── project_showcase.gif        # 13-slide animated showcase (2.18 MB)
         ├── executive_dashboard.png
         ├── churn_overview.png
@@ -75,12 +91,16 @@ ECommerce Analysis/
         ├── geospatial_distance.png
         ├── bad_review_shap.png
         ├── review_nlp_insights.png
-        └── survival_analysis.png
+        ├── survival_analysis.png
+        ├── ml_eda_01_*.png … ml_eda_09_*.png      # 9 univariate/bivariate/multivariate EDA plots
+        ├── ml_<model>_{cm,roc,pr}.png             # 27 per-model Confusion Matrix, ROC & PR plots
+        ├── ml_final_*.png                         # 4 combined comparison & heatmap figures
+        └── ml_best_*.png                          # 3 champion SHAP, calibration & threshold plots
 ```
 
 ---
 
-## Analysis Workflow (13 Phases)
+## 1. Analytics Study — [`notebooks/Analysis.ipynb`](notebooks/Analysis.ipynb)
 
 ```mermaid
 flowchart LR
@@ -91,101 +111,106 @@ flowchart LR
     P5 --> P6["11–13. Bad Review ML + SHAP,<br/>Portuguese NLP & Survival (KM/Cox)"]
 ```
 
-1. **Data Acquisition & Schema Audit:** Loads all 9 tables (`1,550,922` rows) and resolves `customer_id` (order-level) vs. `customer_unique_id` (person-level).
+### Summary of the 13 Executed Phases
+1. **Data Acquisition & Schema Audit:** Loads all 9 tables (`1,550,922` rows) and distinguishes `customer_id` (order-level) from `customer_unique_id` (person-level).
 2. **SQL Engineering:** In-memory SQLite database with 4 CTEs and multi-table joins producing a `93,358 × 24` ABT.
-3. **Data Cleaning:** Imputes missing reviews (`603` → `0` + `has_review`), delivery times (`8` → median), and payment record (`1` → mode/median), reaching **`0` nulls across `28` columns**.
-4. **Exploratory Data Analysis:** Compares active vs. churned groups across revenue, unscaled review/delivery metrics, payment types, installments, states, and multicollinearity (`13` pairs with `|r| > 0.70`).
-5. **Churn ML & Leakage Forensics:** Contrasts a leaky split (`ROC-AUC = 1.00` with `recency_days`) against a pre-aggregated, fan-out-free temporal split (`cutoff = 2018-07-01`, exact pre-cutoff item price match `R$11,514,968.01`), reporting **dual PR-AUC** (`maj=1` and `min=0`).
-6. **RFM & Probabilistic CLV:** Builds 8 RFM segments and fits BG/NBD + Gamma-Gamma, separating **strict repeat-buyer CLV** (`n = 2,015`) from a **heuristic 12-month expected value** using historical AOV for single-order buyers.
-7. **Executive Dashboard & Strategy:** Headline KPI cards, segment revenue breakdown, and 5 prioritized retention initiatives.
-8. **Product Category & Seller Performance:** Ranks categories by GMV, repeat-purchase share, and freight-to-price ratio; flags slow-shipping, high-complaint sellers (`30+` orders).
-9. **Monthly Growth & Cohort Retention:** Tracks monthly GMV (`2017-11` Black Friday peak: `BRL 1.15M`) and renders an `M1–M12` acquisition cohort heatmap.
-10. **Geospatial Shipping Distance:** Computes vectorized **Haversine distance (km)** between postal-code centroids, mapping delivery days and revenue across all 27 Brazilian states.
-11. **Actionable ML Pivot + SHAP:** Predicts **Late Delivery** (`pre-delivery` features, `ROC-AUC = 0.7025`) and **1–2 Star Bad Reviews** (XGBoost `0.6853`, LightGBM `0.6829`) on a chronological split, explained with **SHAP**.
-12. **Portuguese Review Text NLP:** Classifies complaint themes across `1–2 Star` comments and trains a TF-IDF (1–2 n-gram) Logistic Regression (`93.3%` accuracy) to extract top positive/negative terms.
-13. **Survival Analysis:** Fits **Kaplan–Meier** cumulative repeat curves (`SurvfuncRight`) and **Cox Proportional Hazards** regression (`PHReg`) adjusting for delivery time, review score, order value, and purchase month.
+3. **Data Cleaning:** Imputes missing reviews (`603` → `0` + `has_review`), delivery times (`8` → median), and payment record (`1` → mode/median), producing **`93,358 × 28`** with **`0` nulls**.
+4. **EDA & Multicollinearity:** Compares active vs. churned groups across revenue, review score (`4.30` vs. `4.11`), delivery time (`8.0d` vs. `13.1d`), payment type, installments, states (`SP`, `RJ`, `MG` >62% of churned revenue), and `13` collinear feature pairs (`|r| > 0.70`).
+5. **Churn ML & Leakage Audit:** Contrasts a leaky split (`ROC-AUC = 1.00` with `recency_days`) against a pre-aggregated, fan-out-free temporal split (`cutoff = 2018-07-01`, exact pre-cutoff item price match `BRL 11,514,968.01`, `289.2:1` imbalance), reporting **dual PR-AUC** (`LR`: `ROC-AUC = 0.6178`, `PR(maj=1) = 0.9977`, `PR(min=0) = 0.0179`).
+6. **RFM & Probabilistic CLV:** Builds 8 RFM segments (`21,800` HV inactive buyers, `BRL 5.29M` historical revenue) and separates **strict repeat-buyer BG/NBD + Gamma-Gamma CLV** (`2,015` buyers: mean `BRL 28.11`, median `BRL 7.63`, total `BRL 56,645`) from a **heuristic 12-month expected value** using historical AOV (all `93,358` buyers: mean `BRL 3.49`, median `BRL 1.62`, total `BRL 325,641`).
+7. **Executive Dashboard & Strategy:** 4 KPI cards, segment revenue breakdown, and 5 prioritized retention initiatives.
+8. **Product Categories & Sellers:** Top GMV category `health_beauty` (`BRL 1.41M`), `bed_bath_table` repeat-buyer order share (`10%`), freight-to-price ratios, and worst-performing 30+ order sellers (up to `63%` 1–2★ rate).
+9. **Monthly Growth & Cohort Retention:** Black Friday peak `2017-11` (`BRL 1.15M`, `7,289` orders) and `M1–M12` cohort retention heatmap (`M1` avg `0.45%`, `M2` avg `0.30%`).
+10. **Geospatial Shipping Distance:** Vectorized Haversine distance (`median 431.9 km`, `36.3%` same-state; `r(distance, delivery) = +0.393`, `r(distance, freight) = +0.392`).
+11. **Actionable ML + SHAP:** Pre-delivery Late Delivery XGBoost (`ROC-AUC = 0.7025`, `PR-AUC = 0.0995`) and Bad Review XGBoost (`ROC-AUC = 0.6853`, `PR-AUC = 0.3121`) with SHAP feature rankings.
+12. **Portuguese Review Text NLP:** Complaint theme classification (`Late / Not Delivered`: `50.4%`, `Cancel / Refund / Support`: `18.2%`, `Wrong / Missing Item`: `15.3%`, `Damaged / Defective`: `7.1%`, `Quality / Disappointed`: `6.7%`) and TF-IDF + Logistic Regression (`93.3%` accuracy).
+13. **Survival Analysis:** Kaplan–Meier cumulative repeat curves (`SurvfuncRight`) and Cox Proportional Hazards (`PHReg`: `Delivery Days HR = 0.93, p = 0.01`; `Purchase Month HR = 0.84, p < 0.01`).
 
 ---
 
-## Key Results Summary
+## 2. ML Classification Benchmark — [`notebooks/ML_Modeling.ipynb`](notebooks/ML_Modeling.ipynb)
 
-### Churn Classification (Leak-Free Temporal Split, `81,265` Customers, `289.2:1` Imbalance)
+Structured one-task-per-cell supervised benchmark predicting **`is_bad_review` (`1–2 Stars`, Class `1`) vs. `3–5 Stars` (Class `0`)** across **`95,832` delivered reviewed orders** and **`28` engineered features**.
 
-| Model | ROC-AUC | PR-AUC (`churned=1`, base `0.9966`) | PR-AUC (`active=0`, base `0.0034`) |
-| :--- | ---: | ---: | ---: |
-| Logistic Regression | `0.6178` | `0.9977` | `0.0179` |
-| XGBoost | `0.5980` | `0.9974` | `0.0108` |
-| LightGBM | `0.5323` | `0.9969` | `0.0076` |
-| Random Forest | `0.5373` | `0.9972` | `0.0043` |
+- **Strict Chronological 70 / 15 / 15 Split:**
+  - `Train`: `67,082` rows (`2016-09-15 → 2018-04-15`, `13.90%` bad reviews)
+  - `Validation`: `14,375` rows (`2018-04-15 → 2018-06-21`, `10.73%`) — tunes each model's F1-optimal threshold
+  - `Test`: `14,375` rows (`2018-06-21 → 2018-08-29`, `9.54%`) — untouched holdout evaluated on **all 15 metrics**
+- **Zero-Leakage Preprocessing:** Smoothed category target encoding, median imputation, and `StandardScaler` fitted strictly on `Train`.
+- **9 Independent Model Sections:** Each model includes intuition, initialization, training, prediction, validation-only threshold tuning, test evaluation, metrics table, classification report, Confusion Matrix, ROC curve, PR curve, and pros/cons.
 
-### Actionable Order-Level ML (Chronological 80/20 Split)
+### Held-Out Test Set Leaderboard (Sorted by Composite Average Rank)
 
-| Target | Model | Test Base Rate | ROC-AUC | PR-AUC |
-| :--- | :--- | ---: | ---: | ---: |
-| **Late Delivery** *(pre-delivery features)* | XGBoost | `0.052` | **`0.7025`** | `0.0995` |
-| **1–2 Star Bad Review** | XGBoost | `0.097` | **`0.6853`** | **`0.3121`** |
-| **1–2 Star Bad Review** | LightGBM | `0.097` | `0.6829` | `0.3109` |
+| Model | Thr | Acc | Prec | Recall | Spec | F1 | ROC-AUC | PR-AUC | Log Loss | Brier | MCC | Kappa | Bal Acc | Fit (s) | Avg Rank |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Gradient Boosting** | `0.178` | `0.8831` | `0.3736` | `0.3341` | `0.9409` | `0.3527` | `0.6912` | `0.3129` | **`0.2784`** | **`0.0757`** | `0.2892` | `0.2887` | `0.6375` | `42.12` | **`2.43`** |
+| **AdaBoost** | `0.323` | `0.8897` | `0.4015` | `0.3180` | `0.9500` | `0.3549` | **`0.6942`** | **`0.3172`** | `0.3465` | `0.0935` | `0.2979` | `0.2955` | `0.6340` | `21.55` | `2.86` |
+| **XGBoost** | `0.217` | **`0.8971`** | **`0.4417`** | `0.2983` | **`0.9602`** | **`0.3561`** | `0.6868` | `0.3077` | `0.2796` | `0.0760` | **`0.3094`** | **`0.3025`** | `0.6293` | `3.03` | `3.00` |
+| LightGBM | `0.169` | `0.8739` | `0.3417` | `0.3479` | `0.9293` | `0.3448` | `0.6843` | `0.3081` | `0.2803` | `0.0761` | `0.2750` | `0.2750` | `0.6386` | `0.75` | `4.14` |
+| Random Forest | `0.204` | `0.8769` | `0.3490` | `0.3363` | `0.9339` | `0.3425` | `0.6844` | `0.3101` | `0.2805` | `0.0762` | `0.2747` | `0.2746` | `0.6351` | `5.57` | `4.71` |
+| Gaussian Naive Bayes | `0.996` | `0.8877` | `0.3895` | `0.3136` | `0.9482` | `0.3475` | `0.6663` | `0.2384` | `1.6360` | `0.1398` | `0.2888` | `0.2868` | `0.6309` | `0.03` | `6.43` |
+| Decision Tree | `0.150` | `0.8379` | `0.2658` | **`0.3968`** | `0.8844` | `0.3183` | `0.6807` | `0.2823` | `0.2843` | `0.0777` | `0.2364` | `0.2304` | **`0.6406`** | `0.60` | `6.57` |
+| Logistic Regression | `0.156` | `0.8552` | `0.2904` | `0.3589` | `0.9076` | `0.3210` | `0.6817` | `0.2767` | `0.2866` | `0.0786` | `0.2427` | `0.2410` | `0.6332` | `0.26` | `7.00` |
+| KNN (`k=25`) | `0.280` | `0.8893` | `0.3896` | `0.2830` | `0.9532` | `0.3278` | `0.6576` | `0.2742` | `0.5414` | `0.0803` | `0.2733` | `0.2692` | `0.6181` | **`0.008`** | `7.86` |
 
-### RFM Segments (`n = 93,358`) & Heuristic 12-Month CLV
-
-- **Top RFM Segments:** `Loyal / High Value` (`22,072`, `BRL 5.20M`, `75.0%` churn), `At Risk — High Value` (`10,996`, `BRL 2.69M`, `100%`), `Lost — High Value` (`10,804`, `BRL 2.60M`, `100%`), `Champions` (`991`, `BRL 0.37M`, `74.0%`).
-- **Strict BG/NBD + GG (2,015 repeat buyers):** Mean `BRL 28.11`, median `BRL 7.63`, max `BRL 1,376.66`, total `BRL 56,645`.
-- **Heuristic 12m CLV (all 93,358 buyers using historical AOV):** Mean `BRL 3.49`, median `BRL 1.62`, total `BRL 325,641` across 4 distinct tiers (`Platinum`: `4,668` / `40.2%`, `Gold`: `14,004` / `26.0%`, `Silver`: `28,008` / `22.0%`, `Bronze`: `46,678` / `11.9%`).
-
-### Supply, Geospatial, NLP & Survival Highlights
-
-- **Top Categories by GMV:** `health_beauty` (`BRL 1.41M`), `watches_gifts` (`BRL 1.26M`), `bed_bath_table` (`BRL 1.23M`); `bed_bath_table` shows `10%` repeat-buyer order share.
-- **Shipping Distance Correlations:** `r(distance, delivery_days) = +0.393` | `r(distance, freight_value) = +0.392`.
-- **1–2 Star Complaint Themes:** Late / Not Delivered (`50.4%`, `5,493`), Cancel / Refund / Support (`18.2%`, `1,986`), Wrong / Missing Item (`15.3%`, `1,661`), Damaged / Defective (`7.1%`, `772`), Quality / Disappointed (`6.7%`, `730`).
-- **Cox PH Hazard Ratios (time-to-second-order):** `Purchase Month` (`HR = 0.84`, `p < 0.01`), `Delivery Days` (`HR = 0.93`, `p = 0.01`), `First Review Score` (`HR = 1.02`, `p = 0.25`).
+- **Champion Diagnostics (`Gradient Boosting`):** Best `Log Loss` (`0.2784`) and `Brier` (`0.0757`), `#2` `ROC-AUC` (`0.6912`) and `PR-AUC` (`0.3129`, **`3.3×`** baseline `0.0954`). Top SHAP drivers: `delay_days`, `delivery_days`, `cat_bad_rate_enc`, `delay_ratio`, `n_items`, `is_multi_item`. Error analysis confirms most missed bad reviews (`FN = 913`) arrived early/on-time (`mean delay -10.56d`).
 
 ---
 
-## Individual Charts Gallery
+## 3. Interactive Dashboard — [`app.py`](app.py)
+
+A 5-tab **Streamlit + Plotly** dashboard with live sidebar filters (**State**, **RFM Segment**, **Top-25 Category**, **Last Purchase Date Range**):
+1. **Overview & Trends:** Filtered KPI metrics, monthly GMV/orders dual-axis chart, and churn split donut.
+2. **RFM & Target Export:** Interactive segment revenue/value charts and **one-click CSV download** of filtered target customers.
+3. **Categories & Sellers:** Top-15 categories by GMV colored by bad-review rate and seller latency vs. complaint scatter (`30+` orders).
+4. **Geospatial Distance:** Brazil state revenue/churn `scatter_geo` map and delivery latency vs. Haversine distance bins.
+5. **Cohorts & Review NLP:** Interactive monthly retention heatmap and `1–2★` Portuguese complaint themes bar chart.
+
+---
+
+## 4. Shared Pipeline & Tests
+
+- **[`src/data_pipeline.py`](src/data_pipeline.py):** Reusable functions for loading CSVs, building the SQLite CTE ABT, cleaning, leak-free temporal ABT (pre-aggregated per `order_id`), RFM segmentation, vectorized Haversine distance, category/seller summaries, cohort retention, order-level ML features, offline Portuguese TF-IDF NLP, and right-censored survival data.
+- **[`tests/test_pipeline.py`](tests/test_pipeline.py):** `9` automated `pytest` checks covering Haversine accuracy, raw schemas, ABT cleaning, zero join fan-out, RFM conservation, cohort `M0 = 100%`, geo/category/seller outputs, Portuguese NLP, and survival/ML datasets (`9 passed, 0 warnings`).
+
+---
+
+## Key Charts Gallery
 
 <details>
-<summary><b>Click to expand all 13 static figures</b></summary>
+<summary><b>Click to expand key figures from Analysis.ipynb (13 charts)</b></summary>
 
 <br>
 
-**1. Executive Dashboard**
 ![Executive Dashboard](reports/figures/executive_dashboard.png)
-
-**2. Churn Overview (Unscaled)**
 ![Churn Overview](reports/figures/churn_overview.png)
-
-**3. Churn Drivers**
 ![Churn Drivers](reports/figures/churn_drivers.png)
-
-**4. Revenue at Risk & Geographic Patterns**
 ![Revenue at Risk](reports/figures/revenue_at_risk.png)
-
-**5. Feature Correlations**
 ![Correlation Analysis](reports/figures/correlation_analysis.png)
-
-**6. RFM Customer Segmentation**
 ![RFM Segmentation](reports/figures/rfm_segmentation.png)
-
-**7. CLV — Strict Repeat vs. Heuristic Forecast**
 ![CLV Analysis](reports/figures/clv_analysis.png)
-
-**8. Product Categories & Seller Performance**
 ![Category and Seller Analysis](reports/figures/category_seller_analysis.png)
-
-**9. Monthly GMV Trend & Cohort Retention Heatmap**
 ![Cohort and Revenue Trends](reports/figures/cohort_revenue_trends.png)
-
-**10. Geospatial Shipping Distance (Haversine km)**
 ![Geospatial Distance](reports/figures/geospatial_distance.png)
-
-**11. Bad Review & Late Delivery ML + SHAP**
 ![Bad Review SHAP](reports/figures/bad_review_shap.png)
-
-**12. Portuguese Review NLP**
 ![Review NLP Insights](reports/figures/review_nlp_insights.png)
-
-**13. Survival Analysis (Kaplan–Meier & Cox PH)**
 ![Survival Analysis](reports/figures/survival_analysis.png)
+
+</details>
+
+<details>
+<summary><b>Click to expand key ML benchmark & diagnostic figures (ML_Modeling.ipynb)</b></summary>
+
+<br>
+
+![Late vs Items Interaction](reports/figures/ml_eda_09_interaction.png)
+![All 9 Confusion Matrices](reports/figures/ml_final_confusion_matrices.png)
+![Overlaid ROC Curves](reports/figures/ml_final_roc_curves.png)
+![Overlaid PR Curves](reports/figures/ml_final_pr_curves.png)
+![Metrics Heatmap and Generalization](reports/figures/ml_final_metrics_heatmap.png)
+![Champion SHAP Summary](reports/figures/ml_best_shap_summary.png)
+![Champion Calibration Curve](reports/figures/ml_best_calibration.png)
+![Champion Threshold Curve](reports/figures/ml_best_threshold_curve.png)
 
 </details>
 
@@ -205,12 +230,13 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1      # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Run the automated pipeline tests
+# 1. Run automated tests
 pytest -v
 
 # 2. Launch the interactive dashboard
 streamlit run app.py
 
-# 3. Open the full 13-phase notebook
+# 3. Open the notebooks
 jupyter notebook notebooks/Analysis.ipynb
+jupyter notebook notebooks/ML_Modeling.ipynb
 ```
