@@ -37,8 +37,8 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-        .main-title { font-size: 1.9rem; font-weight: 700; color: #1B2A4A; margin-bottom: 0.1rem; }
-        .sub-title  { font-size: 0.95rem; color: #5C6B82; margin-bottom: 1rem; }
+        .main-title { font-size: 1.9rem; font-weight: 700; color: inherit; margin-bottom: 0.1rem; }
+        .sub-title  { font-size: 0.95rem; opacity: 0.78; margin-bottom: 1rem; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -182,7 +182,7 @@ with tab1:
         fig_trend = go.Figure()
         fig_trend.add_trace(go.Bar(
             x=trend["order_month_str"], y=trend["total_gmv"],
-            name="Monthly GMV (BRL)", marker_color="#1B2A4A", opacity=0.85,
+            name="Monthly GMV (BRL)", marker_color="#4F8EF7", opacity=0.88,
         ))
         fig_trend.add_trace(go.Scatter(
             x=trend["order_month_str"], y=trend["orders"],

@@ -77,8 +77,14 @@ ECommerce Analysis/
 │   └── test_pipeline.py                # 9 automated pytest checks
 │
 └── reports/
-    └── figures/                        # 61 exported PNG figures + 1 animated GIF (8.78 MB)
-        ├── project_showcase.gif        # 13-slide animated showcase (2.18 MB)
+    └── figures/                        # 66 exported PNG figures + 2 animated GIFs (10.97 MB)
+        ├── project_showcase.gif        # 13-slide analytics showcase GIF (2.18 MB)
+        ├── streamlit_app_demo.gif      # 5-tab live Streamlit app demo GIF (1.63 MB)
+        ├── streamlit_tab1_overview.png
+        ├── streamlit_tab2_rfm.png
+        ├── streamlit_tab3_categories.png
+        ├── streamlit_tab4_geo.png
+        ├── streamlit_tab5_cohorts_nlp.png
         ├── executive_dashboard.png
         ├── churn_overview.png
         ├── churn_drivers.png
@@ -159,12 +165,36 @@ Structured one-task-per-cell supervised benchmark predicting **`is_bad_review` (
 
 ## 3. Interactive Dashboard — [`app.py`](app.py)
 
+![Streamlit App Live Demo](reports/figures/streamlit_app_demo.gif)
+
 A 5-tab **Streamlit + Plotly** dashboard with live sidebar filters (**State**, **RFM Segment**, **Top-25 Category**, **Last Purchase Date Range**):
 1. **Overview & Trends:** Filtered KPI metrics, monthly GMV/orders dual-axis chart, and churn split donut.
 2. **RFM & Target Export:** Interactive segment revenue/value charts and **one-click CSV download** of filtered target customers.
 3. **Categories & Sellers:** Top-15 categories by GMV colored by bad-review rate and seller latency vs. complaint scatter (`30+` orders).
 4. **Geospatial Distance:** Brazil state revenue/churn `scatter_geo` map and delivery latency vs. Haversine distance bins.
 5. **Cohorts & Review NLP:** Interactive monthly retention heatmap and `1–2★` Portuguese complaint themes bar chart.
+
+<details>
+<summary><b>Click to expand all 5 live Streamlit screenshots</b></summary>
+
+<br>
+
+**Tab 1 — Overview & Trends**
+![Streamlit Overview Tab](reports/figures/streamlit_tab1_overview.png)
+
+**Tab 2 — RFM & Target Export**
+![Streamlit RFM Tab](reports/figures/streamlit_tab2_rfm.png)
+
+**Tab 3 — Categories & Sellers**
+![Streamlit Categories Tab](reports/figures/streamlit_tab3_categories.png)
+
+**Tab 4 — Geospatial Distance**
+![Streamlit Geospatial Tab](reports/figures/streamlit_tab4_geo.png)
+
+**Tab 5 — Cohorts & Review NLP**
+![Streamlit Cohorts and NLP Tab](reports/figures/streamlit_tab5_cohorts_nlp.png)
+
+</details>
 
 ---
 
